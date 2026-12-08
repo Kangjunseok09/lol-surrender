@@ -13,37 +13,21 @@ import numpy as np
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import (f1_score, precision_recall_curve, precision_score,
-                             recall_score, roc_auc_score)
+from sklearn.metrics import f1_score, precision_score, recall_score, roc_auc_score
 from sklearn.tree import DecisionTreeClassifier
 from xgboost import XGBClassifier
 
+from metrics import MIN_PRECISION, primary_metric
 from preprocess import load_split, make_pipeline
 
 plt.rcParams["font.family"] = "AppleGothic"
 plt.rcParams["axes.unicode_minus"] = False
 os.makedirs("figures", exist_ok=True)
 
-MIN_PRECISION = 0.90   # CLAUDE.md 에서 정한 정밀도 기준
 RULE_GOLD = -3000      # 사람 규칙: 10분 골드 차이가 -3000 이하면 서렌 추천
 
 X_train, y_train = load_split("train")
 X_valid, y_valid = load_split("valid")
-
-
-def primary_metric(y_true, score):
-    """점수(질 확률)를 높은 것부터 잘라 가며, 정밀도 ≥ 0.90 인 기준 중 재현율이 가장 높은 곳을 찾는다.
-    돌려주는 값: (재현율, 그때의 임계값, 그때 서렌을 추천하는 판 수 K)
-    정밀도 0.90 을 한 번도 못 넘으면 (0, None, 0)."""
-    precision, recall, thresholds = precision_recall_curve(y_true, score)
-    # precision/recall 은 thresholds 보다 1개 길다 (맨 끝은 '아무것도 추천 안 함'). 맨 끝은 뺀다.
-    ok = precision[:-1] >= MIN_PRECISION
-    if not ok.any():
-        return 0.0, None, 0
-    best = np.argmax(np.where(ok, recall[:-1], -1))
-    th = thresholds[best]
-    k = int((score >= th).sum())
-    return float(recall[best]), float(th), k
 
 
 rows = []
