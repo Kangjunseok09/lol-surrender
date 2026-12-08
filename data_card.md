@@ -55,6 +55,6 @@
   - 해석: 가장 강한 열은 blueGoldDiff(−0.51)와 blueExperienceDiff(−0.49)로, 둘 다 "차이" 열이다. 와드 관련 열은 거의 0이라 승패와 관계가 약하다.
 
 ## 누수 점검
-- 모든 열이 '10분 시점'에 이미 알 수 있는 값인지: 25개 모두 10분까지의 누적 기록이다. 경기 결과(blueWins)는 정답 y 로만 쓰고 특성에서 뺐다. → (직접 확인: ☑ grep·head 로 확인)
-- 전처리 기준값이 Train 에서만 나왔는지: 표준화는 `preprocess.make_pipeline` 안에 있어서 `fit(X_train)` 할 때만 평균·표준편차가 계산된다. 탐색 그래프와 이상치 점검도 Train 만 사용했다. → (직접 확인: ☑ grep·head 로 확인)
-- Test 를 읽는 곳: `split.py` 에서 저장만 한다. `load_split("test")` 는 오류가 나도록 막아 두었다. → (직접 확인: ☑ grep·head 로 확인)
+- 10분 시점에 알 수 있는 열만 썼는지: train.csv 의 열 이름을 head 로 뽑아서 하나씩 봤다. 25개 모두 10분까지 쌓인 기록이고 blueWins 는 없었다.
+- 기준값을 Train 에서만 구하는지: preprocess.py 에서 StandardScaler 가 Pipeline 안에 들어 있는 걸 grep 으로 확인했다. eda.py 도 load_split("train") 만 쓴다.
+- Test 를 읽는 곳이 없는지: 모든 .py 파일에서 test 를 grep 으로 찾아봤다. split.py 에서 저장하는 줄만 있고 읽는 줄은 없었다.
