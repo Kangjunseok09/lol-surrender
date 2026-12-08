@@ -12,7 +12,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import confusion_matrix, precision_recall_curve
+from sklearn.metrics import confusion_matrix, precision_recall_curve, roc_auc_score
 
 from metrics import MIN_PRECISION, primary_metric
 from preprocess import FEATURES, load_split, make_pipeline
@@ -28,6 +28,11 @@ X_valid, y_valid = load_split("valid")
 pipe = make_pipeline(LogisticRegression(max_iter=1000, random_state=42))
 pipe.fit(X_train, y_train)
 score = pipe.predict_proba(X_valid)[:, 1]   # 판마다 '블루가 질 확률'
+
+# 과적합 확인: Train 과 Valid 의 AUC 차이가 작으면 Train 만 외운 게 아니다
+train_auc = roc_auc_score(y_train, pipe.predict_proba(X_train)[:, 1])
+valid_auc = roc_auc_score(y_valid, score)
+print(f"Train AUC {train_auc:.4f} / Valid AUC {valid_auc:.4f} (차이 {train_auc - valid_auc:.4f})")
 
 rec1, th, k = primary_metric(y_valid, score)
 print(f"최종 임계값: {th:.4f}  (질 확률이 이 값 이상이면 서렌 추천)")
