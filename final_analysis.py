@@ -131,3 +131,19 @@ fig.savefig("figures/logistic_coef.png", dpi=150)
 
 print("\n저장: figures/threshold_curve.png, figures/confusion_matrix.png, "
       "figures/logistic_coef.png, logistic_coef.csv")
+
+# ------------------------------------------------------------
+# 5) 틀린 사례 2건 (보고서 5장용, Valid)
+#    사례 1: 모델이 가장 확신하고 서렌을 추천했는데 블루가 이긴 판 (헛서렌)
+#    사례 2: 모델이 가장 확신하고 이긴다고 봤는데 블루가 진 판 (역전패)
+# ------------------------------------------------------------
+valid_df = pd.read_csv("data/valid.csv")
+valid_df["질확률"] = score
+show = ["gameId", "질확률", "blueGoldDiff", "blueExperienceDiff", "blueKills", "blueDeaths",
+        "blueDragons", "redDragons", "blueHeralds", "redHeralds", "blueTowersDestroyed", "redTowersDestroyed"]
+fp_case = valid_df[(valid_df["y"] == 0) & (valid_df["질확률"] >= th)].sort_values("질확률", ascending=False).head(1)
+fn_case = valid_df[valid_df["y"] == 1].sort_values("질확률").head(1)
+print("\n## 틀린 사례 1: 서렌 추천했는데 블루가 이김 (질 확률이 가장 높았던 헛서렌)")
+print(fp_case[show].round(3).astype(object).T.to_string(header=False))
+print("\n## 틀린 사례 2: 이긴다고 봤는데 블루가 짐 (질 확률이 가장 낮았던 패배)")
+print(fn_case[show].round(3).astype(object).T.to_string(header=False))
